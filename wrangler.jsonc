@@ -1,0 +1,8 @@
+{
+	"$schema": "https://unpkg.com/wrangler/config-schema.json",
+	// Static site on Cloudflare: everything in public/ is served as is
+	"name": "nauticaharvin-com",
+	"compatibility_date": "2026-12-30",
+	"assets": { "directory": "./public" },
+	"routes": [{ "pattern": "nauticaharvin.com", "custom_domain": true }]
+}

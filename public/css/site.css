@@ -1,0 +1,1093 @@
+/* Nautica Photography v2. Set like brandonyasin.com: warm near-black, warm off-white type, one quiet
+   grotesk (Inter Tight standing in for his Neue Haas Unica), small uppercase labels, big light statements.
+   The variable names are kept from the old palette: --fog is now the page colour and --ink the type colour.
+   The opener's rules are in css/gallery.css. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+:root {
+	/* --fog (page) and --ink (type) change with the time of day: js/daylight.js sets them.
+	   These are the night colours, used until it runs. */
+	--fog: #2c2922;
+	--ink: #c3beb1;
+	--img-dim: 0.1; /* photos dim a little at night */
+	--lake: color-mix(in srgb, var(--ink) 65%, var(--fog)); /* links on hover */
+	--prairie: #b88a3e;
+	--stone: color-mix(in srgb, var(--ink) 62%, var(--fog)); /* quieter type */
+	--tile: color-mix(in srgb, var(--ink) 22%, var(--fog)); /* lines */
+	--well: color-mix(in srgb, var(--ink) 7%, var(--fog)); /* empty photo frames */
+	--opener-bg: #121212;
+	--margin: clamp(16px, 4vw, 48px);
+	--font: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	--label: 0.75rem; /* the small uppercase labels */
+
+}
+
+html {
+	scrollbar-gutter: stable;
+}
+
+body {
+	margin: 0;
+	color: var(--ink);
+	background: var(--fog);
+	font-family: var(--font);
+	font-size: 1rem;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	color: var(--lake);
+}
+
+:focus-visible {
+	outline: 2px solid var(--lake);
+	outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+/* The loader: a line sweeping across until the photos are in (Codrops) */
+@media (scripting: enabled) {
+	.loading::before,
+	.loading::after {
+		content: '';
+		position: fixed;
+		z-index: 10000;
+	}
+
+	.loading::before {
+		inset: 0;
+		background: var(--opener-bg);
+	}
+
+	.loading::after {
+		top: 50%;
+		left: 50%;
+		width: 100px;
+		height: 1px;
+		margin-left: -50px;
+		background: var(--ink);
+		animation: loader 1.5s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes loader {
+	0% {
+		transform: scaleX(0);
+		transform-origin: 0% 50%;
+	}
+	50% {
+		transform: scaleX(1);
+		transform-origin: 0% 50%;
+	}
+	50.1% {
+		transform: scaleX(1);
+		transform-origin: 100% 50%;
+	}
+	100% {
+		transform: scaleX(0);
+		transform-origin: 100% 50%;
+	}
+}
+
+/* ---------------------------------------------------------------------------------------------------- */
+/* The header, set like brandonyasin.com's: name, signature, nav, local time, and a circle (Replay intro) */
+
+.site-head {
+	position: fixed;
+	z-index: 100;
+	top: 0;
+	left: 0;
+	right: 0;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	align-items: start;
+	padding: 18px var(--margin);
+	font-size: var(--label);
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--ink);
+	pointer-events: none;
+	transition: opacity 0.6s;
+}
+
+.site-head > * {
+	pointer-events: auto;
+}
+
+.site-head a {
+	text-decoration: none;
+}
+
+.site-head__name,
+.site-head__nav,
+.site-head__time {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Each word rises out of its own mask (js/main.js) */
+.mask {
+	display: block;
+	overflow: hidden;
+}
+
+.mask > span {
+	display: block;
+	transform: translateY(110%);
+}
+
+.site-head__sig {
+	width: 101px;
+	margin-top: -4px;
+	color: var(--ink);
+}
+
+.site-head__sig svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.site-head__sound {
+	padding: 0;
+	margin-top: 0.9em;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-transform: inherit;
+	text-align: left;
+	color: var(--stone);
+	cursor: pointer;
+}
+
+.site-head__sound:hover {
+	color: var(--lake);
+}
+
+.site-head__sound[hidden] {
+	display: none;
+}
+
+/* Three little bars that bounce while the song plays */
+.bars {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 0.8em;
+	margin-left: 0.3em;
+	vertical-align: -0.05em;
+}
+
+.bars i {
+	width: 2px;
+	height: 30%;
+	background: currentColor;
+	transition: height 0.3s;
+}
+
+.site-head__sound.is-playing .bars i {
+	animation: bar 0.9s ease-in-out infinite alternate;
+}
+
+.site-head__sound.is-playing .bars i:nth-child(2) {
+	animation-delay: -0.3s;
+}
+
+.site-head__sound.is-playing .bars i:nth-child(3) {
+	animation-delay: -0.6s;
+}
+
+@keyframes bar {
+	from {
+		height: 20%;
+	}
+	to {
+		height: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-head__sound.is-playing .bars i {
+		animation: none;
+		height: 70%;
+	}
+}
+
+.site-head__colon {
+	animation: blink 2s steps(1) infinite;
+}
+
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+.site-head__dial {
+	position: absolute;
+	top: 14px;
+	right: var(--margin);
+	width: 46px;
+	height: 46px;
+	cursor: grab;
+	touch-action: none;
+	transform: scale(0);
+	border-radius: 50%;
+}
+
+.site-head__dial.is-dragging {
+	cursor: grabbing;
+}
+
+.site-head__dial:focus-visible {
+	outline: 1px solid currentColor;
+	outline-offset: 4px;
+}
+
+.site-head__dial svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1;
+}
+
+.dial__ring {
+	opacity: 0.3;
+}
+
+/* How much of the day has gone, drawn round the ring */
+.dial__arc {
+	vector-effect: non-scaling-stroke;
+}
+
+.dial__knob {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.dial__knob i {
+	position: absolute;
+	top: 6px;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	margin-left: -3px;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	transition: transform 0.3s;
+}
+
+.site-head__dial:hover .dial__knob i,
+.site-head__dial.is-dragging .dial__knob i {
+	transform: scale(1.5);
+	background: currentColor;
+}
+
+.site-head__reset {
+	display: none;
+	padding: 0 0 0 0.4em;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.is-time-travel .site-head__reset {
+	display: inline;
+}
+
+.site-head__replay {
+	padding: 0;
+	margin-top: 0.9em;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-transform: inherit;
+	text-align: left;
+	color: var(--stone);
+	cursor: pointer;
+}
+
+.site-head__replay:hover {
+	color: var(--lake);
+}
+
+.site-head__replay + .site-head__sound {
+	margin-top: 0;
+}
+
+.no-webgl .site-head__replay {
+	display: none;
+}
+
+/* Photos dim a little at night */
+.reel__img,
+.about img,
+.case__hero img,
+.collection-view__item img,
+.case-flyer img {
+	filter: brightness(calc(1 - var(--img-dim)));
+}
+
+/* Hidden until the site is in view, and while the opener plays */
+html:not(.head-in) .site-head {
+	opacity: 0;
+	pointer-events: none;
+}
+
+html:not(.head-in) .site-head * {
+	pointer-events: none;
+}
+
+@media (max-width: 64em) {
+	.site-head {
+		grid-template-columns: 1fr 1fr 1fr;
+		padding-bottom: 28px;
+		background: linear-gradient(var(--fog) 55%, transparent);
+	}
+
+	.site-head__sig {
+		display: none;
+	}
+}
+
+@media (max-width: 34em) {
+	.site-head {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.site-head__time {
+		display: none;
+	}
+
+	.site-head__dial {
+		top: 10px;
+		width: 40px;
+		height: 40px;
+	}
+}
+
+/* Lenis's own rules */
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped,
+.scroll-locked {
+	overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------------------------------- */
+/* The site, under the opener until it hands over */
+
+.site {
+	position: relative;
+	background: var(--fog);
+}
+
+/* While the opener plays, the page doesn't scroll and the nav waits */
+.gallery-playing {
+	overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------------------------------- */
+/* Collections: the flip-book that opens into an endless row of cards (js/collections.js) */
+
+.collections {
+	position: relative;
+	height: 100svh;
+	min-height: 560px;
+	background: var(--fog);
+	color: var(--ink);
+	overflow: hidden;
+	display: grid;
+	grid-template-rows: 1fr auto;
+	padding: calc(var(--margin) + 56px) 0 var(--margin);
+}
+
+.collections__hint {
+	margin-right: auto;
+	align-self: center;
+	font-size: var(--label);
+	text-transform: uppercase;
+	color: var(--stone);
+}
+
+/* The flip-book frame: small, in the middle, until it grows into the first card */
+.collections__flip {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: clamp(110px, 12vw, 170px);
+	aspect-ratio: 4 / 5;
+	margin: calc(clamp(110px, 12vw, 170px) * -0.625) 0 0 calc(clamp(110px, 12vw, 170px) * -0.5);
+	overflow: hidden;
+	z-index: 3;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.collections__flip img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* The row */
+.reel {
+	align-self: end;
+	overflow: hidden;
+	cursor: grab;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.reel.is-dragging {
+	cursor: grabbing;
+}
+
+.reel:focus-visible {
+	outline-offset: -3px;
+}
+
+.reel__track {
+	--cards: 4;
+	--gap: 12px;
+	display: flex;
+	column-gap: var(--gap);
+	padding: 0 var(--margin);
+	will-change: transform;
+}
+
+.reel__card {
+	flex: 0 0 calc((100vw - var(--margin) * 2 - var(--gap) * (var(--cards) - 1)) / var(--cards));
+	display: grid;
+	gap: 8px;
+	color: inherit;
+	text-decoration: none;
+	visibility: hidden;
+}
+
+.collections.is-open .reel__card {
+	visibility: visible;
+}
+
+.reel__head {
+	display: flex;
+	font-size: var(--label);
+	line-height: 1.15;
+	text-transform: uppercase;
+}
+
+.reel__media {
+	position: relative;
+	display: block;
+	height: min(56svh, 520px);
+	overflow: hidden;
+	background: var(--well);
+}
+
+.reel__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	transition:
+		opacity 0.8s ease,
+		transform 1.2s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.reel__img.is-current {
+	opacity: 1;
+}
+
+.reel__card:hover .reel__img.is-current,
+.reel__card:focus-visible .reel__img.is-current {
+	transform: scale(1.04);
+}
+
+.reel__card:hover .reel__label {
+	color: var(--lake);
+}
+
+/* The frame stands in for the first card's photo while it grows: the same height as .reel__media */
+.collections:not(.is-open) .reel__head,
+.collections:not(.is-open) .collections__chrome {
+	visibility: hidden;
+}
+
+.collections__nav {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	padding: 14px var(--margin) 0;
+}
+
+.collections__step {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	border: 1px solid var(--tile);
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 1.1rem;
+	cursor: pointer;
+}
+
+.collections__step:hover {
+	background: var(--ink);
+	color: var(--fog);
+}
+
+@media (max-width: 60em) {
+	.reel__track {
+		--cards: 2.3;
+	}
+}
+
+@media (max-width: 34em) {
+	.reel__track {
+		--cards: 1.4;
+	}
+
+	.reel__media {
+		height: 52svh;
+	}
+}
+
+/* A collection, opened: laid out like a case page on brandonyasin.com. The name sits big at the
+   bottom left and stays put; the photo fills the right half; the blurb and every photo scroll under it. */
+.collection-view {
+	position: fixed;
+	inset: 0;
+	z-index: 90; /* under the header, which stays */
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--fog);
+}
+
+.collection-view[hidden] {
+	display: none;
+}
+
+.case {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 var(--gap, 12px);
+	padding: 0 var(--margin);
+}
+
+.case__side {
+	position: sticky;
+	top: 0;
+	height: 100svh;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 2.6rem;
+	padding-bottom: var(--margin);
+}
+
+.case__title {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.25em;
+	max-width: 9em;
+	font-size: clamp(2.6rem, 5.6vw, 5.6rem);
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: -0.045em;
+	text-transform: lowercase;
+}
+
+.case__title .mask {
+	padding-bottom: 0.08em;
+	margin-bottom: -0.08em;
+}
+
+.case__meta {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 1rem;
+	font-size: var(--label);
+	line-height: 1.15;
+	text-transform: uppercase;
+}
+
+.case__meta p {
+	display: flex;
+	flex-direction: column;
+}
+
+.case__back {
+	justify-self: start;
+	align-self: start;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-transform: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.case__back:hover {
+	color: var(--lake);
+}
+
+.case__main {
+	padding-top: 132px; /* clear of the header's nav */
+}
+
+.case__hero {
+	height: calc(100svh - 132px - var(--margin));
+	overflow: hidden;
+}
+
+.case__hero img,
+.case-flyer img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* The copy of the photo that flies between the card and the case */
+.case-flyer {
+	position: fixed;
+	z-index: 95;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.case__blurb {
+	margin: 14vh 0;
+	max-width: 17em;
+	font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+	font-weight: 400;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+}
+
+.collection-view__grid {
+	display: grid;
+	gap: 8vh;
+	padding-bottom: 14vh;
+}
+
+.collection-view__item {
+	margin: 0;
+}
+
+.collection-view__item img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.collection-view__item figcaption {
+	display: grid;
+	grid-template-columns: 3em 1fr;
+	margin-top: 12px;
+	font-size: var(--label);
+	line-height: 1.15;
+	text-transform: uppercase;
+}
+
+/* The card labels drop out of their row when a collection opens */
+.reel__head {
+	overflow: hidden;
+}
+
+@media (max-width: 48em) {
+	.case {
+		grid-template-columns: 1fr;
+	}
+
+	.case__side {
+		position: static;
+		height: auto;
+		order: 2;
+		padding: 2.5rem 0 0;
+	}
+
+	.case__main {
+		display: contents;
+	}
+
+	.case__hero {
+		order: 1;
+		height: 62svh;
+		margin-top: 132px;
+	}
+
+	.case__blurb {
+		order: 3;
+		margin: 8vh 0;
+	}
+
+	.collection-view__grid {
+		order: 4;
+	}
+}
+
+/* One photo, opened (Codrops Repeating Image Transition) */
+.collection-view__item {
+	cursor: pointer;
+	will-change: transform, clip-path;
+}
+
+.collection-view__item img {
+	transition: opacity 0.3s;
+}
+
+.collection-view__item:hover img,
+.collection-view__item:focus-visible img {
+	opacity: 0.8;
+}
+
+.collection-view.is-locked {
+	overflow: hidden;
+}
+
+.photo-panel {
+	--photo-aspect: 4 / 5;
+	position: fixed;
+	inset: 0;
+	z-index: 400;
+	display: grid;
+	gap: 1rem;
+	padding: var(--margin);
+	opacity: 0;
+	pointer-events: none;
+	grid-template-columns: 100%;
+	grid-template-rows: minmax(0, 1fr) min-content;
+	grid-template-areas: 'img' 'content';
+}
+
+@media (min-width: 40em) {
+	.photo-panel {
+		grid-template-columns: auto minmax(14rem, 1fr);
+		grid-template-rows: 100%;
+		grid-template-areas: 'img content';
+	}
+
+	.photo-panel--right {
+		grid-template-columns: minmax(14rem, 1fr) auto;
+		grid-template-areas: 'content img';
+	}
+}
+
+.photo-panel__img {
+	grid-area: img;
+	justify-self: center;
+	align-self: center;
+	aspect-ratio: var(--photo-aspect);
+	width: 100%;
+	max-height: 100%;
+	background-size: cover;
+	background-position: center;
+	border-radius: 4px;
+	clip-path: inset(0% 0% 100% 0%);
+}
+
+@media (min-width: 40em) {
+	.photo-panel__img {
+		width: auto;
+		height: 100%;
+		max-width: calc(100vw - var(--margin) * 2 - 15rem);
+		max-height: none;
+		justify-self: start;
+	}
+
+	.photo-panel--right .photo-panel__img {
+		justify-self: end;
+	}
+}
+
+.photo-panel__content {
+	grid-area: content;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	justify-content: end;
+	align-items: end;
+	text-align: right;
+}
+
+.photo-panel--right .photo-panel__content {
+	align-items: start;
+	text-align: left;
+}
+
+.photo-panel__count {
+	font-family: 'IBM Plex Mono', monospace;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--stone);
+}
+
+.photo-panel__title {
+	font-size: clamp(1.6rem, 3vw, 2.6rem);
+	font-weight: 800;
+	font-stretch: 118%;
+	letter-spacing: -0.02em;
+	line-height: 1;
+}
+
+.photo-panel__caption {
+	max-width: 22ch;
+	color: var(--stone);
+	text-wrap: pretty;
+}
+
+.photo-panel__close {
+	margin-top: 0.5rem;
+	background: none;
+	border: 1px solid var(--tile);
+	border-radius: 999px;
+	padding: 10px 18px;
+	font: inherit;
+	font-weight: 600;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.photo-panel__close:hover {
+	background: var(--ink);
+	color: var(--fog);
+}
+
+.photo-mover {
+	position: fixed;
+	background-size: cover;
+	background-position: 50% 50%;
+	border-radius: 4px;
+	will-change: transform, clip-path;
+	pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------- */
+/* About, set like brandonyasin.com/about: a big statement, portrait left, text from the middle */
+
+.about {
+	padding: 22vh var(--margin) 14vh;
+}
+
+.about__statement {
+	max-width: 15em;
+	font-size: clamp(2.2rem, 5.4vw, 5.2rem);
+	font-weight: 400;
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+.about__statement--inset {
+	max-width: 12em;
+	margin: 22vh 0 6vh;
+	font-size: clamp(2rem, 4vw, 3.8rem);
+}
+
+.about__row {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 2rem var(--gap, 12px);
+	margin-top: 14vh;
+}
+
+.about__portrait {
+	grid-column: 1;
+	margin: 0;
+	aspect-ratio: 4 / 5;
+	background: var(--well);
+	overflow: hidden;
+	position: relative;
+}
+
+.about__portrait img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.about__portrait figcaption {
+	display: none;
+}
+
+/* No img/me.webp yet: a quiet frame that says what goes there */
+.about__portrait.is-empty img {
+	display: none;
+}
+
+.about__portrait.is-empty figcaption {
+	display: grid;
+	place-items: center;
+	position: absolute;
+	inset: 0;
+	padding: 1rem;
+	font-size: var(--label);
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--stone);
+	border: 1px dashed var(--tile);
+}
+
+.about__text {
+	grid-column: 3 / span 2;
+	max-width: 34rem;
+	font-size: clamp(1rem, 1.25vw, 1.2rem);
+	font-weight: 300;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.about__text p + p {
+	margin-top: 1.1em;
+}
+
+.about__label {
+	margin: 0 0 1.2em;
+	font-size: inherit;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.about__label:not(:first-child) {
+	margin-top: 4.5em;
+}
+
+.about__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.about__list li {
+	display: grid;
+	grid-template-columns: 2.6em 1fr;
+}
+
+.about__values {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: var(--gap, 12px);
+	max-width: 75%;
+}
+
+.about__value-name {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 14px;
+	font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+	line-height: 1.15;
+	text-transform: uppercase;
+}
+
+.about__values img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+
+@media (max-width: 60em) {
+	.about__row {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.about__text {
+		grid-column: 1 / -1;
+	}
+
+	.about__portrait {
+		grid-column: 1;
+	}
+
+	.about__values {
+		max-width: none;
+	}
+}
+
+@media (max-width: 34em) {
+	.about__values {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Contact */
+
+.contact {
+	padding: 14vh var(--margin) 6vh;
+	border-top: 1px solid var(--tile);
+	display: grid;
+	gap: 1.25rem;
+}
+
+.contact__title {
+	font-size: clamp(2.6rem, 8vw, 7.5rem);
+	line-height: 0.95;
+	font-weight: 400;
+	letter-spacing: -0.045em;
+}
+
+.contact__email {
+	font-size: clamp(1.25rem, 3vw, 2rem);
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	width: fit-content;
+}
+
+.contact__meta {
+	font-size: var(--label);
+	text-transform: uppercase;
+	color: var(--stone);
+}
+
+.contact__credit {
+	margin-top: 8vh;
+	font-size: var(--label);
+	color: var(--stone);
+}
+
+/* The other big titles, in the same quiet weight */
+.photo-panel__title {
+	font-weight: 400 !important;
+	font-stretch: normal !important;
+	letter-spacing: -0.04em !important;
+}
