@@ -3,16 +3,15 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Winter 75 Hard in Chicago: 75 days, two workouts a day, shot like a roll of film." />
 		<title>Winter 75 Hard · Nautica Harvin</title>
-		<meta name="description" content="Winter 75 Hard in Chicago: 75 days, two workouts a day, documented daily with a clip and a few lines." />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+		<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 		<link rel="stylesheet" href="../css/site.css?v=7" />
-		<link rel="stylesheet" href="../css/journal.css?v=1" />
+		<link rel="stylesheet" href="../css/journal.css?v=2" />
 	</head>
 	<body>
-		<!-- Same header as the main site: name, nav, Chicago time and the daylight dial -->
 		<header class="site-head" data-site-head>
 			<a class="site-head__name" href="../" aria-label="Nautica Harvin, home"><span class="mask"><span>Nautica</span></span><span class="mask"><span>Harvin</span></span></a>
 			<span class="site-head__sig" aria-hidden="true"></span>
@@ -35,42 +34,36 @@
 			</div>
 		</header>
 
-		<main class="jr">
-			<!-- Top: title, where I'm at, the 75 squares -->
-			<section class="jr-hero">
-				<div class="jr-hero__text">
-					<p class="jr-label" data-j-kicker>Journal · Chicago · Jan–Mar 2027</p>
-					<h1 class="jr-title" data-j-title>winter 75 hard</h1>
-					<p class="jr-intro" data-j-intro></p>
-				</div>
-				<dl class="jr-stats">
-					<div><dt>Day</dt><dd data-j-day>–</dd></div>
-					<div><dt>Complete days</dt><dd data-j-complete>–</dd></div>
-					<div><dt>Streak</dt><dd data-j-streak>–</dd></div>
-					<div><dt>Chicago today</dt><dd data-j-temp>–</dd></div>
-				</dl>
-				<div class="jr-grid-wrap">
-					<ol class="jr-grid" data-j-grid aria-label="The 75 days"></ol>
-					<p class="jr-legend"><span class="k k--done"></span>Complete <span class="k k--part"></span>Partial <span class="k k--now"></span>Today <span class="k"></span>To come</p>
+		<main class="rl">
+			<section class="rl-hero">
+				<h1 data-title></h1>
+				<div class="rl-hero__side">
+					<p data-intro></p>
+					<dl class="rl-stats" data-stats></dl>
 				</div>
 			</section>
 
-			<!-- The six daily tasks -->
-			<section class="jr-rules">
-				<p class="jr-label">Every day, no exceptions</p>
-				<ol data-j-rules></ol>
+			<!-- One day, laid out as a cut of film -->
+			<section class="rl-day" id="day" aria-label="The day" data-day></section>
+
+			<!-- All 75 days, a week to a strip -->
+			<section class="rl-sheet" aria-labelledby="sheet-h">
+				<div class="rl-sheet__head">
+					<h2 id="sheet-h">The roll</h2>
+					<p data-sheet-note></p>
+				</div>
+				<div class="rl-strips" data-strips></div>
 			</section>
 
-			<!-- The days, newest first. Each clip plays (muted) while it's on screen; tap it for sound -->
-			<section class="jr-days" data-j-days aria-label="Daily entries"></section>
+			<section class="rl-marks" aria-labelledby="marks-h">
+				<h2 id="marks-h">Achievements</h2>
+				<ul data-marks></ul>
+			</section>
 
-			<footer class="jr-foot">
-				<a href="../">&larr; Back to the work</a>
-				<p class="jr-label">Updated daily. Follow along on TikTok.</p>
-			</footer>
+			<footer class="rl-foot"><a href="../">&larr; Back to the work</a></footer>
 		</main>
 
 		<script src="../vendor/gsap.min.js"></script>
-		<script type="module" src="../js/journal.js?v=1"></script>
+		<script type="module" src="../js/journal.js?v=2"></script>
 	</body>
 </html>

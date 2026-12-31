@@ -71,14 +71,22 @@ by Houmahani Kane, and opening a single photo from Codrops' [Repeating Image Tra
 both MIT licensed. Their licenses are in the `LICENSE-codrops-*.txt` files; keep them with the code.
 The Collections intro is my own code, inspired by the opening of brandonyasin.com.
 
-## Winter 75 Hard journal (journal/)
+## Winter 75 Hard journal (`journal/`)
 
-The page is `journal/index.html` (open http://localhost:8000/journal/ while serve.py runs). It is linked as "Journal" in the main nav.
-Everything it shows comes from `js/journal-data.js`: the challenge start date (2027-01-01), the six daily rules, week titles and the day entries.
+"The Roll": each day is a cut of film with a check-in photo and two workouts, and all 75 sit on a contact sheet.
+Finish all six tasks and the day gets a red circle. Everything it shows comes from `js/journal-data.js`.
 
-Adding a day (about two minutes):
+Adding a day (needs ffmpeg once: `brew install ffmpeg`):
 
-1. Make the clip: `tools/web-clip.sh ~/Downloads/IMG_1234.MOV 1` (day number; optional start/end times to trim, e.g. `... 1 00:00:03 00:00:18`).
-   It writes `journal/media/day-01.mp4` (720x1280, a few MB) and `day-01.jpg`. Needs ffmpeg (`brew install ffmpeg`).
-2. In `js/journal-data.js`, copy the example block at the bottom of `entries` and fill it in: day, date, title, note, which rules you did (`done`), video/poster paths, TikTok link.
-3. Refresh. The day count, streak and the 75 squares update on their own. Chicago's low/high for each day is filled in from Open-Meteo unless you give a `temp`.
+```bash
+python3 tools/add-day.py 1 checkin.heic workout1.mov workout2.mov
+```
+
+Type the command and the day number, then drag the three files into Terminal. Workouts can be photos or videos.
+It makes small web versions without location data, asks for your headline, message, meals and anything you missed,
+and writes the entry. Videos keep their first 10 seconds; `workout1.mov@4` starts 4 seconds in.
+
+Look at it with `python3 serve.py`, then `git add -A && git commit -m "Day 1" && git push` to put it live.
+To fix something later, edit the day in `js/journal-data.js`.
+
+Achievements are the `marks` list in `js/journal.js`.

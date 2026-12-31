@@ -1,1 +1,1 @@
-Daily clips and stills for the Winter 75 Hard journal. Make them with tools/web-clip.sh.
+Photos and clips for the Winter 75 Hard journal. Make them with tools/add-day.py.
